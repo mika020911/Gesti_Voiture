@@ -87,4 +87,40 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return lignes;
 
     }
+    public Voiture getVoitureParId(int id) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c = db.query(TABLE_VOITURE, null, COL_ID + "=?",
+                new String[]{String.valueOf(id)}, null, null, null);
+        Voiture v = null;
+        if (c.moveToFirst()) {
+            v = new Voiture();
+            v.setIdvoit(c.getInt(c.getColumnIndexOrThrow(COL_ID)));
+            v.setNom(c.getString(c.getColumnIndexOrThrow(COL_NOM)));
+            v.setDatenais(c.getString(c.getColumnIndexOrThrow(COL_DATENAIS)));
+            v.setPhoto(c.getString(c.getColumnIndexOrThrow(COL_PHOTO)));
+        }
+        c.close();
+        db.close();
+        return v;
+    }
+    public List<Voiture> rechercherParNom(String motCle) {
+        List<Voiture> liste = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c = db.query(TABLE_VOITURE, null, COL_NOM + " LIKE ?",
+                new String[]{"%" + motCle + "%"}, null, null, COL_NOM + " ASC");
+
+        if (c.moveToFirst()) {
+            do {
+                Voiture v = new Voiture();
+                v.setIdvoit(c.getInt(c.getColumnIndexOrThrow(COL_ID)));
+                v.setNom(c.getString(c.getColumnIndexOrThrow(COL_NOM)));
+                v.setDatenais(c.getString(c.getColumnIndexOrThrow(COL_DATENAIS)));
+                v.setPhoto(c.getString(c.getColumnIndexOrThrow(COL_PHOTO)));
+                liste.add(v);
+            } while (c.moveToNext());
+        }
+        c.close();
+        db.close();
+        return liste;
+    }
 }

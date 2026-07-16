@@ -7,6 +7,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.content.Intent;
+import android.widget.PopupMenu;
 
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,6 +31,7 @@ public class VoitureAdapter extends RecyclerView.Adapter<VoitureAdapter.VoitureV
     }
 
     @Override
+
     public void onBindViewHolder(VoitureViewHolder holder, int position) {
         Voiture v = listVoiture.get(position);
 
@@ -40,7 +43,34 @@ public class VoitureAdapter extends RecyclerView.Adapter<VoitureAdapter.VoitureV
         } else {
             holder.ivPhoto.setImageResource(android.R.drawable.ic_menu_report_image);
         }
+
+        holder.itemView.setOnLongClickListener(view -> {
+            PopupMenu popup = new PopupMenu(context, view);
+            popup.getMenu().add(0, 1, 0, "Modifier");
+            popup.getMenu().add(0, 2, 1, "Supprimer");
+
+            popup.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == 1) {
+                    Intent intent = new Intent(context, AjoutModifierActivity.class);
+                    intent.putExtra("idvoit", v.getIdvoit());
+                    context.startActivity(intent);
+                    return true;
+                } else if (item.getItemId() == 2) {
+                    DatabaseHelper dbHelper = new DatabaseHelper(context);
+                    dbHelper.supprimerVoiture(v);
+                    listVoiture.remove(position);
+                    notifyItemRemoved(position);
+                    notifyItemRangeChanged(position, listVoiture.size());
+                    return true;
+                }
+                return false;
+            });
+
+            popup.show();
+            return true;
+        });
     }
+
 
     @Override
     public int getItemCount() {
@@ -55,5 +85,9 @@ public class VoitureAdapter extends RecyclerView.Adapter<VoitureAdapter.VoitureV
             tvNom = itemView.findViewById(R.id.tvNom);
             tvDatenais = itemView.findViewById(R.id.tvDatenais);
         }
+    }
+    public void mettreAJourListe(List<Voiture> nouvelleListe) {
+        this.listVoiture = nouvelleListe;
+        notifyDataSetChanged();
     }
 }
