@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="mauve_primary">#D4BFF5</color>
+    <color name="mauve_dark_text">#2B0A4E</color>
+    <color name="background_dark">#141414</color>
+    <color name="text_light">#FFFFFF</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="card_background">#1F1F1F</color>
+    <color name="form_background">#E8E8E8</color>
+    <color name="dark_green">#1F3D2B</color>
+    <color name="yellow">#e5de00</color>
+    <color name="black">#000000</color>
+    <color name="Bg_gris">#727272</color>
 </resources>

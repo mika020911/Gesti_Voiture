@@ -2,10 +2,12 @@ package com.example.gestiauto;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -17,6 +19,7 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private VoitureAdapter adapter;
     private DatabaseHelper dbHelper;
+    private EditText etRecherche;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,13 +30,35 @@ public class MainActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
 
-        Button btnAjouter = findViewById(R.id.btnAjouter);
+        etRecherche = findViewById(R.id.etRecherche);
+        etRecherche.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String motCle = s.toString().trim();
+                List<Voiture> resultats = motCle.isEmpty()
+                        ? dbHelper.getToutesLesVoitures()
+                        : dbHelper.rechercherParNom(motCle);
+                adapter.mettreAJourListe(resultats);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        ImageButton btnAjouter = findViewById(R.id.btnAjouter);
         btnAjouter.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AjoutModifierActivity.class);
             startActivity(intent);
         });
-        Button btnRechercher = findViewById(R.id.btnRechercher);
-        btnRechercher.setOnClickListener(v -> afficherDialogueRecherche());
+
+        ImageButton btnHome = findViewById(R.id.btnHome);
+        btnHome.setOnClickListener(v -> {
+            etRecherche.setText("");
+            chargerListeVoitures();
+        });
     }
 
     @Override
@@ -50,22 +75,5 @@ public class MainActivity extends AppCompatActivity {
         } else {
             adapter.mettreAJourListe(liste);
         }
-    }
-    private void afficherDialogueRecherche() {
-        EditText input = new EditText(this);
-        input.setHint("Nom de la voiture");
-
-        new AlertDialog.Builder(this)
-                .setTitle("Rechercher")
-                .setView(input)
-                .setPositiveButton("Chercher", (dialog, which) -> {
-                    String motCle = input.getText().toString().trim();
-                    List<Voiture> resultats = motCle.isEmpty()
-                            ? dbHelper.getToutesLesVoitures()
-                            : dbHelper.rechercherParNom(motCle);
-                    adapter.mettreAJourListe(resultats);
-                })
-                .setNegativeButton("Annuler", null)
-                .show();
     }
 }
